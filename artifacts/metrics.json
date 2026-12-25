@@ -1,0 +1,1159 @@
+{
+  "dataset": {
+    "data_dir": "C:\\Users\\Lenovo\\researchhub-data",
+    "papers": 16980,
+    "users": 5551,
+    "train_interactions": 143629,
+    "validation_interactions": 20447,
+    "test_interactions": 40910,
+    "tags": 239247,
+    "citations": 89418
+  },
+  "protocol": {
+    "k": 10,
+    "seed": 42,
+    "selection_metric": "validation NDCG@10",
+    "validation_history": "train split",
+    "test_history": "train plus validation splits",
+    "test_usage": "one final comparison after validation tuning",
+    "seen_items_filtered": true,
+    "hybrid": "weighted reciprocal-rank fusion of no-tag TF-IDF and implicit ALS; no-tag content avoids tag leakage",
+    "content_tag_comparison": "TF-IDF models are tuned and reported both without and with tags.",
+    "scalability_sampling": "Seeded nested samples of users and catalog papers; only train interactions are used for fitting and serving benchmarks.",
+    "measurement_definitions": {
+      "intra_list_diversity": "Mean pairwise 1 - cosine similarity of no-tag TF-IDF paper vectors.",
+      "novelty_bits": "Mean self-information from smoothed paper popularity in each model's fitting interactions.",
+      "throughput": "Sequential single-process requests per second, computed from 100 deterministic single-user ranking calls per model/split.",
+      "response_time": "Mean and p95 from the same 100 deterministic single-user calls; ranking quality is generated for every evaluation user.",
+      "model_state_mb": "Measured core sparse/factor arrays and TF-IDF vocabulary size; excludes interpreter and runtime overhead."
+    }
+  },
+  "tuning": {
+    "content_text_only": [
+      {
+        "ngram_range": [
+          1,
+          1
+        ],
+        "validation_ndcg_at_10": 0.07127005925218657
+      },
+      {
+        "ngram_range": [
+          1,
+          2
+        ],
+        "validation_ndcg_at_10": 0.07888947497818466
+      }
+    ],
+    "content_with_tags": [
+      {
+        "ngram_range": [
+          1,
+          1
+        ],
+        "validation_ndcg_at_10": 0.08822174165498749
+      },
+      {
+        "ngram_range": [
+          1,
+          2
+        ],
+        "validation_ndcg_at_10": 0.09648941483790943
+      }
+    ],
+    "item_knn": [
+      {
+        "n_neighbors": 20,
+        "validation_ndcg_at_10": 0.08988120244875084
+      },
+      {
+        "n_neighbors": 50,
+        "validation_ndcg_at_10": 0.10012296293588234
+      },
+      {
+        "n_neighbors": 100,
+        "validation_ndcg_at_10": 0.10745787160359532
+      }
+    ],
+    "implicit_als": [
+      {
+        "factors": 32,
+        "regularization": 0.05,
+        "iterations": 20,
+        "validation_ndcg_at_10": 0.0438733851263591
+      },
+      {
+        "factors": 32,
+        "regularization": 0.1,
+        "iterations": 20,
+        "validation_ndcg_at_10": 0.04389148949565572
+      },
+      {
+        "factors": 64,
+        "regularization": 0.05,
+        "iterations": 20,
+        "validation_ndcg_at_10": 0.051955486457044384
+      },
+      {
+        "factors": 64,
+        "regularization": 0.1,
+        "iterations": 20,
+        "validation_ndcg_at_10": 0.05184910892250133
+      }
+    ],
+    "hybrid": [
+      {
+        "content_weight": 0.25,
+        "validation_ndcg_at_10": 0.06371223962721104
+      },
+      {
+        "content_weight": 0.5,
+        "validation_ndcg_at_10": 0.07648721949396603
+      },
+      {
+        "content_weight": 0.75,
+        "validation_ndcg_at_10": 0.08662955836285588
+      }
+    ]
+  },
+  "selected_hyperparameters": {
+    "content_text_only": {
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 100000,
+      "min_df": 2
+    },
+    "content_with_tags": {
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 100000,
+      "min_df": 2
+    },
+    "item_knn": {
+      "n_neighbors": 100
+    },
+    "implicit_als": {
+      "factors": 64,
+      "regularization": 0.05,
+      "iterations": 20
+    },
+    "hybrid": {
+      "fusion": "weighted_reciprocal_rank",
+      "content_weight": 0.75,
+      "rank_constant": 60,
+      "content_variant": "text_only"
+    }
+  },
+  "validation": [
+    {
+      "model": "Random",
+      "metrics": {
+        "precision_at_10": 0.00014411817690506215,
+        "recall_at_10": 0.000722438553459991,
+        "ndcg_at_10": 0.0003332530212568828,
+        "map_at_10": 0.00014924380849439396,
+        "mrr": 0.0003109692805243156
+      }
+    },
+    {
+      "model": "Most Popular",
+      "metrics": {
+        "precision_at_10": 0.004053323725454883,
+        "recall_at_10": 0.012203270126706793,
+        "ndcg_at_10": 0.00859898158930662,
+        "map_at_10": 0.004404023998091136,
+        "mrr": 0.013823120673237778
+      }
+    },
+    {
+      "model": "TF-IDF Content (no tags)",
+      "metrics": {
+        "precision_at_10": 0.030967393262474458,
+        "recall_at_10": 0.12042942615396707,
+        "ndcg_at_10": 0.07888947497818466,
+        "map_at_10": 0.046642308172292986,
+        "mrr": 0.0999042786513512
+      }
+    },
+    {
+      "model": "TF-IDF Content (with tags)",
+      "metrics": {
+        "precision_at_10": 0.038731760043234385,
+        "recall_at_10": 0.14434406613962508,
+        "ndcg_at_10": 0.09648941483790943,
+        "map_at_10": 0.05748210031659048,
+        "mrr": 0.12293452059260039
+      }
+    },
+    {
+      "model": "Item-KNN",
+      "metrics": {
+        "precision_at_10": 0.045559358674111795,
+        "recall_at_10": 0.14605384942628943,
+        "ndcg_at_10": 0.10745787160359532,
+        "map_at_10": 0.06773536187428787,
+        "mrr": 0.13892398909963338
+      }
+    },
+    {
+      "model": "Implicit ALS",
+      "metrics": {
+        "precision_at_10": 0.02640965591785227,
+        "recall_at_10": 0.06539763510911088,
+        "ndcg_at_10": 0.051955486457044384,
+        "map_at_10": 0.028874486602823792,
+        "mrr": 0.08172265543459911
+      }
+    },
+    {
+      "model": "Hybrid (RRF; no tags)",
+      "metrics": {
+        "precision_at_10": 0.03514682039272114,
+        "recall_at_10": 0.12567539813239403,
+        "ndcg_at_10": 0.08662955836285588,
+        "map_at_10": 0.05175403485052743,
+        "mrr": 0.114924952746967
+      }
+    }
+  ],
+  "test": [
+    {
+      "model": "Random",
+      "fit_time_seconds": 0.0,
+      "metrics": {
+        "precision_at_10": 0.00025220680958385876,
+        "recall_at_10": 0.00027201459513785236,
+        "ndcg_at_10": 0.00029970737888849336,
+        "map_at_10": 9.580117601194884e-05,
+        "mrr": 0.000755333659314924,
+        "catalog_coverage": 0.9597173144876325,
+        "intra_list_diversity": 0.9888631177365168,
+        "novelty_bits": 14.346534433806724,
+        "response_time_ms_mean": 15.83397000329569,
+        "response_time_ms_p95": 38.10041492106391,
+        "throughput_requests_per_second": 63.155355213623594,
+        "model_state_mb": 0.0,
+        "users_evaluated": 5551
+      }
+    },
+    {
+      "model": "Most Popular",
+      "fit_time_seconds": 0.00216630008071661,
+      "metrics": {
+        "precision_at_10": 0.007187894073140017,
+        "recall_at_10": 0.01058717122231498,
+        "ndcg_at_10": 0.011319343653960453,
+        "map_at_10": 0.004989891370788003,
+        "mrr": 0.02665764498317191,
+        "catalog_coverage": 0.0011189634864546525,
+        "intra_list_diversity": 0.9620305685884479,
+        "novelty_bits": 10.12816522783235,
+        "response_time_ms_mean": 7.460044997278601,
+        "response_time_ms_p95": 11.220684857107699,
+        "throughput_requests_per_second": 134.0474488243431,
+        "model_state_mb": 1.4673004150390625,
+        "users_evaluated": 5551
+      }
+    },
+    {
+      "model": "TF-IDF Content (no tags)",
+      "fit_time_seconds": 0.756551899947226,
+      "metrics": {
+        "precision_at_10": 0.06699693748874144,
+        "recall_at_10": 0.127204503126604,
+        "ndcg_at_10": 0.11405000232227117,
+        "map_at_10": 0.060449588844258044,
+        "mrr": 0.19350145690895157,
+        "catalog_coverage": 0.5586572438162544,
+        "intra_list_diversity": 0.8963742478541095,
+        "novelty_bits": 14.078996318183602,
+        "response_time_ms_mean": 100.12968099443242,
+        "response_time_ms_p95": 246.66921002790332,
+        "throughput_requests_per_second": 9.98704869593666,
+        "model_state_mb": 139.65595245361328,
+        "users_evaluated": 5551
+      }
+    },
+    {
+      "model": "TF-IDF Content (with tags)",
+      "fit_time_seconds": 2.334850899875164,
+      "metrics": {
+        "precision_at_10": 0.08398486759142658,
+        "recall_at_10": 0.1554669693619517,
+        "ndcg_at_10": 0.14415364036527825,
+        "map_at_10": 0.07876330427685375,
+        "mrr": 0.24534725617863776,
+        "catalog_coverage": 0.5682567726737338,
+        "intra_list_diversity": 0.9018429634678882,
+        "novelty_bits": 13.884507801163,
+        "response_time_ms_mean": 98.80734400823712,
+        "response_time_ms_p95": 243.03027994465083,
+        "throughput_requests_per_second": 10.12070519693996,
+        "model_state_mb": 180.22396564483643,
+        "users_evaluated": 5551
+      }
+    },
+    {
+      "model": "Item-KNN",
+      "fit_time_seconds": 20.051828099880368,
+      "metrics": {
+        "precision_at_10": 0.11188974959467027,
+        "recall_at_10": 0.17641657406515526,
+        "ndcg_at_10": 0.1854526086655324,
+        "map_at_10": 0.12290253004629309,
+        "mrr": 0.2880631403465124,
+        "catalog_coverage": 0.6549469964664311,
+        "intra_list_diversity": 0.9513853222502178,
+        "novelty_bits": 14.178680932027511,
+        "response_time_ms_mean": 0.933756020385772,
+        "response_time_ms_p95": 1.3419499504379901,
+        "throughput_requests_per_second": 1070.94356359476,
+        "model_state_mb": 13.787837982177734,
+        "users_evaluated": 5551
+      }
+    },
+    {
+      "model": "Implicit ALS",
+      "fit_time_seconds": 17.355012399842963,
+      "metrics": {
+        "precision_at_10": 0.06496126823995717,
+        "recall_at_10": 0.07581195587073485,
+        "ndcg_at_10": 0.0939500151913702,
+        "map_at_10": 0.05536147767586652,
+        "mrr": 0.1740859647768316,
+        "catalog_coverage": 0.12667844522968197,
+        "intra_list_diversity": 0.9591576135431275,
+        "novelty_bits": 11.915124721022934,
+        "response_time_ms_mean": 0.9440220054239035,
+        "response_time_ms_p95": 2.2599299671128388,
+        "throughput_requests_per_second": 1059.297340797644,
+        "model_state_mb": 6.9680328369140625,
+        "users_evaluated": 5551
+      }
+    },
+    {
+      "model": "Hybrid (RRF; no tags)",
+      "fit_time_seconds": 3.709993325173855e-05,
+      "metrics": {
+        "precision_at_10": 0.0789407313997491,
+        "recall_at_10": 0.13954744858820795,
+        "ndcg_at_10": 0.13197919748710907,
+        "map_at_10": 0.07177816850066474,
+        "mrr": 0.22855677369728908,
+        "catalog_coverage": 0.5353356890459364,
+        "intra_list_diversity": 0.9015614384574904,
+        "novelty_bits": 13.74608492741049,
+        "response_time_ms_mean": 422.3198779951781,
+        "response_time_ms_p95": 1719.6681449539012,
+        "throughput_requests_per_second": 2.36787338722289,
+        "model_state_mb": 148.0912857055664,
+        "users_evaluated": 5551
+      },
+      "scalability": [
+        {
+          "data_fraction": 0.25,
+          "users": 1388,
+          "papers": 4245,
+          "train_interactions": 8445,
+          "model": "Hybrid (RRF; no tags)",
+          "fit_time_seconds": 5.259629599982873,
+          "response_time_ms_mean": 13.256446002051234,
+          "response_time_ms_p95": 18.86748000979423,
+          "throughput_requests_per_second": 75.43499968583323,
+          "model_state_mb": 30.243142127990723
+        },
+        {
+          "data_fraction": 0.5,
+          "users": 2776,
+          "papers": 8490,
+          "train_interactions": 34964,
+          "model": "Hybrid (RRF; no tags)",
+          "fit_time_seconds": 9.92367469985038,
+          "response_time_ms_mean": 35.71942500770092,
+          "response_time_ms_p95": 48.42165505979208,
+          "throughput_requests_per_second": 27.995971373682675,
+          "model_state_mb": 72.43904781341553
+        },
+        {
+          "data_fraction": 1.0,
+          "users": 5551,
+          "papers": 16980,
+          "train_interactions": 143629,
+          "model": "Hybrid (RRF; no tags)",
+          "fit_time_seconds": 22.996571900090203,
+          "response_time_ms_mean": 90.2481420012191,
+          "response_time_ms_p95": 209.10379514098162,
+          "throughput_requests_per_second": 11.080560528176767,
+          "model_state_mb": 139.1188735961914
+        }
+      ],
+      "metric_completeness": {
+        "required_test_metrics_present": [
+          "precision_at_10",
+          "recall_at_10",
+          "ndcg_at_10",
+          "map_at_10",
+          "mrr",
+          "catalog_coverage",
+          "intra_list_diversity",
+          "novelty_bits",
+          "response_time_ms_mean",
+          "response_time_ms_p95",
+          "throughput_requests_per_second",
+          "model_state_mb",
+          "users_evaluated"
+        ],
+        "missing_test_metrics": [],
+        "scalability_fractions_present": [
+          0.25,
+          0.5,
+          1.0
+        ]
+      }
+    }
+  ],
+  "scalability": [
+    {
+      "data_fraction": 0.25,
+      "users": 1388,
+      "papers": 4245,
+      "train_interactions": 8445,
+      "model": "Random",
+      "fit_time_seconds": 6.580003537237644e-05,
+      "response_time_ms_mean": 1.8662360101006925,
+      "response_time_ms_p95": 3.737764945253729,
+      "throughput_requests_per_second": 535.8379082750874,
+      "model_state_mb": 0.0
+    },
+    {
+      "data_fraction": 0.25,
+      "users": 1388,
+      "papers": 4245,
+      "train_interactions": 8445,
+      "model": "Most Popular",
+      "fit_time_seconds": 0.0005401000380516052,
+      "response_time_ms_mean": 1.3198589999228716,
+      "response_time_ms_p95": 2.886780083645134,
+      "throughput_requests_per_second": 757.6566891300032,
+      "model_state_mb": 0.11830902099609375
+    },
+    {
+      "data_fraction": 0.25,
+      "users": 1388,
+      "papers": 4245,
+      "train_interactions": 8445,
+      "model": "TF-IDF Content (no tags)",
+      "fit_time_seconds": 4.551617299905047,
+      "response_time_ms_mean": 16.481088984292,
+      "response_time_ms_p95": 34.13091009715571,
+      "throughput_requests_per_second": 60.675602258630626,
+      "model_state_mb": 28.631279945373535
+    },
+    {
+      "data_fraction": 0.25,
+      "users": 1388,
+      "papers": 4245,
+      "train_interactions": 8445,
+      "model": "TF-IDF Content (with tags)",
+      "fit_time_seconds": 6.997533800080419,
+      "response_time_ms_mean": 28.253109988290817,
+      "response_time_ms_p95": 116.42932995455338,
+      "throughput_requests_per_second": 35.3943335942287,
+      "model_state_mb": 30.767520904541016
+    },
+    {
+      "data_fraction": 0.25,
+      "users": 1388,
+      "papers": 4245,
+      "train_interactions": 8445,
+      "model": "Item-KNN",
+      "fit_time_seconds": 0.19595630001276731,
+      "response_time_ms_mean": 0.732775004580617,
+      "response_time_ms_p95": 2.35119501594454,
+      "throughput_requests_per_second": 1364.6753693138342,
+      "model_state_mb": 0.8211517333984375
+    },
+    {
+      "data_fraction": 0.25,
+      "users": 1388,
+      "papers": 4245,
+      "train_interactions": 8445,
+      "model": "Implicit ALS",
+      "fit_time_seconds": 0.7080123000778258,
+      "response_time_ms_mean": 0.347782988101244,
+      "response_time_ms_p95": 0.6225000717677175,
+      "throughput_requests_per_second": 2875.3562831224153,
+      "model_state_mb": 1.4935531616210938
+    },
+    {
+      "data_fraction": 0.25,
+      "users": 1388,
+      "papers": 4245,
+      "train_interactions": 8445,
+      "model": "Hybrid (RRF; no tags)",
+      "fit_time_seconds": 5.259629599982873,
+      "response_time_ms_mean": 13.256446002051234,
+      "response_time_ms_p95": 18.86748000979423,
+      "throughput_requests_per_second": 75.43499968583323,
+      "model_state_mb": 30.243142127990723
+    },
+    {
+      "data_fraction": 0.5,
+      "users": 2776,
+      "papers": 8490,
+      "train_interactions": 34964,
+      "model": "Random",
+      "fit_time_seconds": 3.7899939343333244e-05,
+      "response_time_ms_mean": 3.133612012024969,
+      "response_time_ms_p95": 5.433890130370855,
+      "throughput_requests_per_second": 319.12055358563384,
+      "model_state_mb": 0.0
+    },
+    {
+      "data_fraction": 0.5,
+      "users": 2776,
+      "papers": 8490,
+      "train_interactions": 34964,
+      "model": "Most Popular",
+      "fit_time_seconds": 0.0008762001525610685,
+      "response_time_ms_mean": 2.6065499987453222,
+      "response_time_ms_p95": 4.069069866091013,
+      "throughput_requests_per_second": 383.6488847255398,
+      "model_state_mb": 0.3745079040527344
+    },
+    {
+      "data_fraction": 0.5,
+      "users": 2776,
+      "papers": 8490,
+      "train_interactions": 34964,
+      "model": "TF-IDF Content (no tags)",
+      "fit_time_seconds": 8.165850699879229,
+      "response_time_ms_mean": 33.21431300137192,
+      "response_time_ms_p95": 48.63704984309152,
+      "throughput_requests_per_second": 30.107502147001956,
+      "model_state_mb": 68.93954372406006
+    },
+    {
+      "data_fraction": 0.5,
+      "users": 2776,
+      "papers": 8490,
+      "train_interactions": 34964,
+      "model": "TF-IDF Content (with tags)",
+      "fit_time_seconds": 10.428256399929523,
+      "response_time_ms_mean": 42.001355988904834,
+      "response_time_ms_p95": 70.25946991052471,
+      "throughput_requests_per_second": 23.808755133147656,
+      "model_state_mb": 72.08270168304443
+    },
+    {
+      "data_fraction": 0.5,
+      "users": 2776,
+      "papers": 8490,
+      "train_interactions": 34964,
+      "model": "Item-KNN",
+      "fit_time_seconds": 1.2772570999804884,
+      "response_time_ms_mean": 0.5999249964952469,
+      "response_time_ms_p95": 0.8565698633901774,
+      "throughput_requests_per_second": 1666.8750357827819,
+      "model_state_mb": 4.397682189941406
+    },
+    {
+      "data_fraction": 0.5,
+      "users": 2776,
+      "papers": 8490,
+      "train_interactions": 34964,
+      "model": "Implicit ALS",
+      "fit_time_seconds": 1.7578239999711514,
+      "response_time_ms_mean": 0.5020320136100054,
+      "response_time_ms_p95": 0.9404850075952704,
+      "throughput_requests_per_second": 1991.904844492312,
+      "model_state_mb": 3.1249961853027344
+    },
+    {
+      "data_fraction": 0.5,
+      "users": 2776,
+      "papers": 8490,
+      "train_interactions": 34964,
+      "model": "Hybrid (RRF; no tags)",
+      "fit_time_seconds": 9.92367469985038,
+      "response_time_ms_mean": 35.71942500770092,
+      "response_time_ms_p95": 48.42165505979208,
+      "throughput_requests_per_second": 27.995971373682675,
+      "model_state_mb": 72.43904781341553
+    },
+    {
+      "data_fraction": 1.0,
+      "users": 5551,
+      "papers": 16980,
+      "train_interactions": 143629,
+      "model": "Random",
+      "fit_time_seconds": 3.0999071896076202e-06,
+      "response_time_ms_mean": 5.975210994947702,
+      "response_time_ms_p95": 8.147364994511008,
+      "throughput_requests_per_second": 167.3581068259419,
+      "model_state_mb": 0.0
+    },
+    {
+      "data_fraction": 1.0,
+      "users": 5551,
+      "papers": 16980,
+      "train_interactions": 143629,
+      "model": "Most Popular",
+      "fit_time_seconds": 0.0019590998999774456,
+      "response_time_ms_mean": 7.160518988966942,
+      "response_time_ms_p95": 10.428350022993982,
+      "throughput_requests_per_second": 139.6546816705351,
+      "model_state_mb": 1.3113021850585938
+    },
+    {
+      "data_fraction": 1.0,
+      "users": 5551,
+      "papers": 16980,
+      "train_interactions": 143629,
+      "model": "TF-IDF Content (no tags)",
+      "fit_time_seconds": 18.54755280003883,
+      "response_time_ms_mean": 80.14320499729365,
+      "response_time_ms_p95": 200.2627249108627,
+      "throughput_requests_per_second": 12.477664201647151,
+      "model_state_mb": 130.99553680419922
+    },
+    {
+      "data_fraction": 1.0,
+      "users": 5551,
+      "papers": 16980,
+      "train_interactions": 143629,
+      "model": "TF-IDF Content (with tags)",
+      "fit_time_seconds": 23.455968199996278,
+      "response_time_ms_mean": 95.17535299761221,
+      "response_time_ms_p95": 203.1820398988202,
+      "throughput_requests_per_second": 10.506921892110958,
+      "model_state_mb": 170.7690553665161
+    },
+    {
+      "data_fraction": 1.0,
+      "users": 5551,
+      "papers": 16980,
+      "train_interactions": 143629,
+      "model": "Item-KNN",
+      "fit_time_seconds": 3.4318121999967843,
+      "response_time_ms_mean": 0.9802700090222061,
+      "response_time_ms_p95": 2.615344966761768,
+      "throughput_requests_per_second": 1020.1270984485939,
+      "model_state_mb": 13.347126007080078
+    },
+    {
+      "data_fraction": 1.0,
+      "users": 5551,
+      "papers": 16980,
+      "train_interactions": 143629,
+      "model": "Implicit ALS",
+      "fit_time_seconds": 4.449019100051373,
+      "response_time_ms_mean": 0.7728430232964456,
+      "response_time_ms_p95": 1.1516600381582975,
+      "throughput_requests_per_second": 1293.9238239282415,
+      "model_state_mb": 6.812034606933594
+    },
+    {
+      "data_fraction": 1.0,
+      "users": 5551,
+      "papers": 16980,
+      "train_interactions": 143629,
+      "model": "Hybrid (RRF; no tags)",
+      "fit_time_seconds": 22.996571900090203,
+      "response_time_ms_mean": 90.2481420012191,
+      "response_time_ms_p95": 209.10379514098162,
+      "throughput_requests_per_second": 11.080560528176767,
+      "model_state_mb": 139.1188735961914
+    }
+  ],
+  "previous_hybrid": {
+    "selection": {
+      "fusion": "weighted_reciprocal_rank",
+      "content_weight": 0.75,
+      "rank_constant": 60,
+      "content_variant": "text_only"
+    },
+    "validation": {
+      "model": "Hybrid (RRF; no tags)",
+      "metrics": {
+        "precision_at_10": 0.03514682039272114,
+        "recall_at_10": 0.12567539813239403,
+        "ndcg_at_10": 0.08662955836285588,
+        "map_at_10": 0.05175403485052743,
+        "mrr": 0.114924952746967
+      }
+    },
+    "test": {
+      "model": "Hybrid (RRF; no tags)",
+      "fit_time_seconds": 3.709993325173855e-05,
+      "metrics": {
+        "precision_at_10": 0.0789407313997491,
+        "recall_at_10": 0.13954744858820795,
+        "ndcg_at_10": 0.13197919748710907,
+        "map_at_10": 0.07177816850066474,
+        "mrr": 0.22855677369728908,
+        "catalog_coverage": 0.5353356890459364,
+        "intra_list_diversity": 0.9015614384574904,
+        "novelty_bits": 13.74608492741049,
+        "response_time_ms_mean": 422.3198779951781,
+        "response_time_ms_p95": 1719.6681449539012,
+        "throughput_requests_per_second": 2.36787338722289,
+        "model_state_mb": 148.0912857055664,
+        "users_evaluated": 5551
+      },
+      "scalability": [
+        {
+          "data_fraction": 0.25,
+          "users": 1388,
+          "papers": 4245,
+          "train_interactions": 8445,
+          "model": "Hybrid (RRF; no tags)",
+          "fit_time_seconds": 5.259629599982873,
+          "response_time_ms_mean": 13.256446002051234,
+          "response_time_ms_p95": 18.86748000979423,
+          "throughput_requests_per_second": 75.43499968583323,
+          "model_state_mb": 30.243142127990723
+        },
+        {
+          "data_fraction": 0.5,
+          "users": 2776,
+          "papers": 8490,
+          "train_interactions": 34964,
+          "model": "Hybrid (RRF; no tags)",
+          "fit_time_seconds": 9.92367469985038,
+          "response_time_ms_mean": 35.71942500770092,
+          "response_time_ms_p95": 48.42165505979208,
+          "throughput_requests_per_second": 27.995971373682675,
+          "model_state_mb": 72.43904781341553
+        },
+        {
+          "data_fraction": 1.0,
+          "users": 5551,
+          "papers": 16980,
+          "train_interactions": 143629,
+          "model": "Hybrid (RRF; no tags)",
+          "fit_time_seconds": 22.996571900090203,
+          "response_time_ms_mean": 90.2481420012191,
+          "response_time_ms_p95": 209.10379514098162,
+          "throughput_requests_per_second": 11.080560528176767,
+          "model_state_mb": 139.1188735961914
+        }
+      ],
+      "metric_completeness": {
+        "required_test_metrics_present": [
+          "precision_at_10",
+          "recall_at_10",
+          "ndcg_at_10",
+          "map_at_10",
+          "mrr",
+          "catalog_coverage",
+          "intra_list_diversity",
+          "novelty_bits",
+          "response_time_ms_mean",
+          "response_time_ms_p95",
+          "throughput_requests_per_second",
+          "model_state_mb",
+          "users_evaluated"
+        ],
+        "missing_test_metrics": [],
+        "scalability_fractions_present": [
+          0.25,
+          0.5,
+          1.0
+        ]
+      }
+    },
+    "scalability": [
+      {
+        "data_fraction": 0.25,
+        "users": 1388,
+        "papers": 4245,
+        "train_interactions": 8445,
+        "model": "Hybrid (RRF; no tags)",
+        "fit_time_seconds": 5.259629599982873,
+        "response_time_ms_mean": 13.256446002051234,
+        "response_time_ms_p95": 18.86748000979423,
+        "throughput_requests_per_second": 75.43499968583323,
+        "model_state_mb": 30.243142127990723
+      },
+      {
+        "data_fraction": 0.5,
+        "users": 2776,
+        "papers": 8490,
+        "train_interactions": 34964,
+        "model": "Hybrid (RRF; no tags)",
+        "fit_time_seconds": 9.92367469985038,
+        "response_time_ms_mean": 35.71942500770092,
+        "response_time_ms_p95": 48.42165505979208,
+        "throughput_requests_per_second": 27.995971373682675,
+        "model_state_mb": 72.43904781341553
+      },
+      {
+        "data_fraction": 1.0,
+        "users": 5551,
+        "papers": 16980,
+        "train_interactions": 143629,
+        "model": "Hybrid (RRF; no tags)",
+        "fit_time_seconds": 22.996571900090203,
+        "response_time_ms_mean": 90.2481420012191,
+        "response_time_ms_p95": 209.10379514098162,
+        "throughput_requests_per_second": 11.080560528176767,
+        "model_state_mb": 139.1188735961914
+      }
+    ],
+    "scalability_rerun": false
+  },
+  "throughput_diagnostic": {
+    "test_row": {
+      "throughput_requests_per_second": 2.36787338722289,
+      "response_time_ms_mean": 422.3198779951781,
+      "response_time_ms_p95": 1719.6681449539012,
+      "history_interactions": 164076
+    },
+    "full_scale_row": {
+      "throughput_requests_per_second": 11.080560528176767,
+      "response_time_ms_mean": 90.2481420012191,
+      "response_time_ms_p95": 209.10379514098162,
+      "history_interactions": 143629
+    },
+    "interpretation": "Both rows use sequential single-user ranking latency, but the test model used train plus validation histories while the scalability model used train only. The history-size difference does not by itself establish the cause of the 4.68x throughput gap; the test row also has a much larger p95 latency. The saved measurements cannot attribute the remaining difference more precisely, so runtime/sample variance is plausible but unproven.",
+    "old_scalability_rerun": false
+  },
+  "hybrid_follow_up": {
+    "status": "complete",
+    "components": [
+      "TF-IDF content (no tags)",
+      "item-KNN"
+    ],
+    "content_weights_tried": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "fusion_methods_tried": [
+      "score_blending",
+      "rrf"
+    ],
+    "selection_metric": "validation NDCG@10",
+    "validation_candidates": [
+      {
+        "fusion_method": "score_blending",
+        "content_weight": 0.0,
+        "validation_metrics": {
+          "precision_at_10": 0.045559358674111795,
+          "recall_at_10": 0.14605384942628943,
+          "ndcg_at_10": 0.10745787160359532,
+          "map_at_10": 0.06773536187428787,
+          "mrr": 0.13892398909963338
+        }
+      },
+      {
+        "fusion_method": "score_blending",
+        "content_weight": 0.1,
+        "validation_metrics": {
+          "precision_at_10": 0.04705458475950186,
+          "recall_at_10": 0.15269116294198135,
+          "ndcg_at_10": 0.11182207326477278,
+          "map_at_10": 0.07051446278919225,
+          "mrr": 0.14382171952429593
+        }
+      },
+      {
+        "fusion_method": "score_blending",
+        "content_weight": 0.2,
+        "validation_metrics": {
+          "precision_at_10": 0.04847775175643944,
+          "recall_at_10": 0.15899593941517637,
+          "ndcg_at_10": 0.1160414018548316,
+          "map_at_10": 0.07301423834210721,
+          "mrr": 0.14948200381455679
+        }
+      },
+      {
+        "fusion_method": "score_blending",
+        "content_weight": 0.3,
+        "validation_metrics": {
+          "precision_at_10": 0.04946856422266182,
+          "recall_at_10": 0.16438133990524653,
+          "ndcg_at_10": 0.1194798079522596,
+          "map_at_10": 0.0751483803737204,
+          "mrr": 0.15411487419684175
+        }
+      },
+      {
+        "fusion_method": "score_blending",
+        "content_weight": 0.4,
+        "validation_metrics": {
+          "precision_at_10": 0.05027922896775285,
+          "recall_at_10": 0.16982271852943895,
+          "ndcg_at_10": 0.12273295077735526,
+          "map_at_10": 0.07688958049341946,
+          "mrr": 0.15926195194345122
+        }
+      },
+      {
+        "fusion_method": "score_blending",
+        "content_weight": 0.5,
+        "validation_metrics": {
+          "precision_at_10": 0.050405332372544694,
+          "recall_at_10": 0.17438541546462175,
+          "ndcg_at_10": 0.12470475688493206,
+          "map_at_10": 0.07773318018167184,
+          "mrr": 0.16257431093496733
+        }
+      },
+      {
+        "fusion_method": "score_blending",
+        "content_weight": 0.6,
+        "validation_metrics": {
+          "precision_at_10": 0.04900018014772012,
+          "recall_at_10": 0.17355180166239742,
+          "ndcg_at_10": 0.12205059973903629,
+          "map_at_10": 0.07513620360872765,
+          "mrr": 0.15923028311787138
+        }
+      },
+      {
+        "fusion_method": "score_blending",
+        "content_weight": 0.7,
+        "validation_metrics": {
+          "precision_at_10": 0.04523509277607511,
+          "recall_at_10": 0.1647778825479933,
+          "ndcg_at_10": 0.11270670725858283,
+          "map_at_10": 0.06804994812299374,
+          "mrr": 0.14603253239084654
+        }
+      },
+      {
+        "fusion_method": "score_blending",
+        "content_weight": 0.8,
+        "validation_metrics": {
+          "precision_at_10": 0.0401008827238324,
+          "recall_at_10": 0.15135185760703634,
+          "ndcg_at_10": 0.10158213132659977,
+          "map_at_10": 0.06076919309661572,
+          "mrr": 0.13175067841344237
+        }
+      },
+      {
+        "fusion_method": "score_blending",
+        "content_weight": 0.9,
+        "validation_metrics": {
+          "precision_at_10": 0.035020716987929176,
+          "recall_at_10": 0.13362078918766415,
+          "ndcg_at_10": 0.08893268304682152,
+          "map_at_10": 0.05284368862739548,
+          "mrr": 0.11461805823632519
+        }
+      },
+      {
+        "fusion_method": "score_blending",
+        "content_weight": 1.0,
+        "validation_metrics": {
+          "precision_at_10": 0.030967393262474458,
+          "recall_at_10": 0.12042942615396707,
+          "ndcg_at_10": 0.07888947497818466,
+          "map_at_10": 0.046642308172292986,
+          "mrr": 0.0999042786513512
+        }
+      },
+      {
+        "fusion_method": "rrf",
+        "content_weight": 0.0,
+        "validation_metrics": {
+          "precision_at_10": 0.045559358674111795,
+          "recall_at_10": 0.14605384942628943,
+          "ndcg_at_10": 0.10745787160359532,
+          "map_at_10": 0.06773536187428787,
+          "mrr": 0.13892398909963338
+        }
+      },
+      {
+        "fusion_method": "rrf",
+        "content_weight": 0.1,
+        "validation_metrics": {
+          "precision_at_10": 0.04719870293640693,
+          "recall_at_10": 0.15387012928457525,
+          "ndcg_at_10": 0.11375393469806198,
+          "map_at_10": 0.07184288080511733,
+          "mrr": 0.14896229193653124
+        }
+      },
+      {
+        "fusion_method": "rrf",
+        "content_weight": 0.2,
+        "validation_metrics": {
+          "precision_at_10": 0.048009367681497876,
+          "recall_at_10": 0.15903644129389885,
+          "ndcg_at_10": 0.11762930575394183,
+          "map_at_10": 0.07420054603505032,
+          "mrr": 0.15615955083168265
+        }
+      },
+      {
+        "fusion_method": "rrf",
+        "content_weight": 0.3,
+        "validation_metrics": {
+          "precision_at_10": 0.04829760403530799,
+          "recall_at_10": 0.16310244926397702,
+          "ndcg_at_10": 0.11866011743376359,
+          "map_at_10": 0.07426401165395526,
+          "mrr": 0.1563735119941215
+        }
+      },
+      {
+        "fusion_method": "rrf",
+        "content_weight": 0.4,
+        "validation_metrics": {
+          "precision_at_10": 0.048009367681497744,
+          "recall_at_10": 0.16756971971833579,
+          "ndcg_at_10": 0.11751047068013472,
+          "map_at_10": 0.07216241498868081,
+          "mrr": 0.1512874843085624
+        }
+      },
+      {
+        "fusion_method": "rrf",
+        "content_weight": 0.5,
+        "validation_metrics": {
+          "precision_at_10": 0.04602774274905294,
+          "recall_at_10": 0.16829938554255913,
+          "ndcg_at_10": 0.11526925597856008,
+          "map_at_10": 0.07003842581188681,
+          "mrr": 0.14867269732609356
+        }
+      },
+      {
+        "fusion_method": "rrf",
+        "content_weight": 0.6,
+        "validation_metrics": {
+          "precision_at_10": 0.043019275806159774,
+          "recall_at_10": 0.1609341010093903,
+          "ndcg_at_10": 0.1101323862629747,
+          "map_at_10": 0.06690394425583163,
+          "mrr": 0.14332702816309384
+        }
+      },
+      {
+        "fusion_method": "rrf",
+        "content_weight": 0.7,
+        "validation_metrics": {
+          "precision_at_10": 0.03999279409115358,
+          "recall_at_10": 0.15412966391290908,
+          "ndcg_at_10": 0.10508991931975022,
+          "map_at_10": 0.06413806940739014,
+          "mrr": 0.13660787560085
+        }
+      },
+      {
+        "fusion_method": "rrf",
+        "content_weight": 0.8,
+        "validation_metrics": {
+          "precision_at_10": 0.03694829760403428,
+          "recall_at_10": 0.14362606768593794,
+          "ndcg_at_10": 0.09803166696460601,
+          "map_at_10": 0.06016858268224366,
+          "mrr": 0.1264452565389335
+        }
+      },
+      {
+        "fusion_method": "rrf",
+        "content_weight": 0.9,
+        "validation_metrics": {
+          "precision_at_10": 0.03375968294000994,
+          "recall_at_10": 0.1316740524261971,
+          "ndcg_at_10": 0.08940388835551459,
+          "map_at_10": 0.054741599023897906,
+          "mrr": 0.11465480265246099
+        }
+      },
+      {
+        "fusion_method": "rrf",
+        "content_weight": 1.0,
+        "validation_metrics": {
+          "precision_at_10": 0.030967393262474458,
+          "recall_at_10": 0.12042942615396707,
+          "ndcg_at_10": 0.07888947497818466,
+          "map_at_10": 0.046642308172292986,
+          "mrr": 0.0999042786513512
+        }
+      }
+    ],
+    "selected": {
+      "fusion_method": "score_blending",
+      "content_weight": 0.5,
+      "validation_metrics": {
+        "precision_at_10": 0.050405332372544694,
+        "recall_at_10": 0.17438541546462175,
+        "ndcg_at_10": 0.12470475688493206,
+        "map_at_10": 0.07773318018167184,
+        "mrr": 0.16257431093496733
+      },
+      "selection_metric": "validation NDCG@10",
+      "component_models": [
+        "TF-IDF content (no tags)",
+        "item-KNN"
+      ],
+      "content_ngram_range": [
+        1,
+        2
+      ],
+      "item_knn_neighbors": 100,
+      "score_blending_normalization": "Per-user min-max scaling over unseen catalog items.",
+      "rrf_rank_constant": 60
+    },
+    "fit_time_seconds": 4.26221329998225,
+    "system_metrics": {
+      "measurement_split": "train plus validation histories",
+      "sample_users": 100,
+      "response_time_ms_mean": 115.7334469910711,
+      "response_time_ms_p95": 309.90242488915095,
+      "throughput_requests_per_second": 8.640544509809256
+    },
+    "test_evaluation_policy": {
+      "test_evaluation_count": 1,
+      "evaluated_after_prior_test_results_were_seen": true,
+      "confirmatory": false,
+      "note": "This is a post-hoc exploratory test evaluation because the earlier test results had already been reviewed.",
+      "test_split_used_for_tuning": false,
+      "scalability_rerun": false
+    },
+    "test_result": {
+      "model": "TF-IDF + Item-KNN Hybrid (score_blending)",
+      "fusion_method": "score_blending",
+      "content_weight": 0.5,
+      "fit_time_seconds": 4.26221329998225,
+      "metrics": {
+        "precision_at_10": 0.12203206629436493,
+        "recall_at_10": 0.20333272795261464,
+        "ndcg_at_10": 0.2060218381281522,
+        "map_at_10": 0.1302030834785658,
+        "mrr": 0.327451653212776,
+        "catalog_coverage": 0.6575971731448763,
+        "intra_list_diversity": 0.9252671899290433,
+        "novelty_bits": 14.030203516316995,
+        "measurement_split": "train plus validation histories",
+        "sample_users": 100,
+        "response_time_ms_mean": 115.7334469910711,
+        "response_time_ms_p95": 309.90242488915095,
+        "throughput_requests_per_second": 8.640544509809256,
+        "model_state_mb": 154.91109085083008,
+        "users_evaluated": 5551
+      },
+      "test_predictions_generated_once": true,
+      "system_metrics_split": "train plus validation histories"
+    }
+  }
+}
