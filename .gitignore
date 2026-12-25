@@ -1,0 +1,5 @@
+﻿data/raw/
+data/citeulike-a/
+__pycache__/
+.venv/
+*.pyc
